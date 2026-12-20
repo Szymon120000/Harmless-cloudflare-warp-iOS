@@ -1,0 +1,9 @@
+Package: com.harmless.warpctl
+Name: Harmless WARP CLI
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Small command-line controller for an existing Cloudflare WARP VPN profile.
+Maintainer: Harmless WARP iOS contributors
+Author: Harmless WARP iOS contributors
+Section: Utilities
+Priority: optional
