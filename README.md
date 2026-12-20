@@ -21,8 +21,11 @@ warp help
 ## Install
 
 ```sh
+su
 curl -fsSL https://raw.githubusercontent.com/Szymon120000/Harmless-cloudflare-warp-iOS/main/install.sh | sh
 ```
+
+Run the installer from a root shell. It detects a rootless jailbreak prefix (`/var/jb`) when present.
 
 Then run `warp status`.
 
