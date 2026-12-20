@@ -1,37 +1,39 @@
 #!/bin/sh
-# Controls an existing VPN profile; does not implement a VPN tunnel.
-PATH="/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin"
+# Rootless-jailbreak Cloudflare WARP profile controller.
+# Controls an existing iOS VPN profile; does not implement a VPN tunnel.
+
+PATH="/var/jb/usr/bin:/var/jb/usr/sbin:/usr/bin:/bin:/usr/sbin:/sbin"
 export PATH
 SCUTIL="/usr/sbin/scutil"
 [ -x "$SCUTIL" ] || SCUTIL="$(command -v scutil 2>/dev/null || true)"
 
 usage() {
-    cat <<'USAGE'
-warp - Cloudflare WARP profile controller
+  cat <<'USAGE'
+warp - Cloudflare WARP profile controller (rootless iOS)
 Usage: warp {on|off|rotate|status|help}
 Optional: WARP_SERVICE_UUID=<uuid> warp status
 USAGE
 }
 fail() { echo "warp: $*" >&2; exit 1; }
 
-case "$1" in
+case "${1:-help}" in
   on|off|rotate|status) ACTION="$1" ;;
-  -h|--help|help|"") usage; exit 0 ;;
+  -h|--help|help) usage; exit 0 ;;
   *) usage >&2; exit 2 ;;
 esac
 
-[ -n "$SCUTIL" ] && [ -x "$SCUTIL" ] || fail "scutil is unavailable on this iOS/jailbreak build."
+[ -n "$SCUTIL" ] && [ -x "$SCUTIL" ] || fail "scutil is unavailable on this iOS build."
 "$SCUTIL" --nc list >/dev/null 2>&1 || fail "scutil --nc is unsupported here; no changes made."
 
 UUID="${WARP_SERVICE_UUID:-}"
 if [ -z "$UUID" ]; then
-    LIST=$("$SCUTIL" --nc list 2>/dev/null) || fail "could not list VPN profiles."
-    UUID=$(printf '%s\n' "$LIST" |
-      grep -iE 'warp|cloudflare' |
-      sed -nE 's/.*([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}).*/\1/p' |
-      head -n 1)
+  LIST=$("$SCUTIL" --nc list 2>/dev/null) || fail "could not list VPN profiles."
+  UUID=$(printf '%s\n' "$LIST" |
+    grep -iE 'warp|cloudflare' |
+    sed -nE 's/.*([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}).*/\1/p' |
+    head -n 1)
 fi
-[ -n "$UUID" ] || fail "no WARP profile detected. Check 'scutil --nc list' or set WARP_SERVICE_UUID."
+[ -n "$UUID" ] || fail "WARP profile not detected. Check 'scutil --nc list' or set WARP_SERVICE_UUID."
 
 case "$ACTION" in
   on)
